@@ -15,11 +15,7 @@ import todo.model.Task;
 import todo.model.SubTask;
 import todo.storage.TaskStorage;
 
-/**
- * Logika inti: tambah, ubah, hapus, cari, filter, sort. (Anggota 1)
- * Nama method adalah KONTRAK dengan GUI (Anggota 2) dan Main (Anggota 3).
- * Jangan ubah signature tanpa kabar-kabar.
- */
+
 public class TaskManager {
     private final List<Task> tasks;
     private final TaskStorage storage;
@@ -267,5 +263,10 @@ public class TaskManager {
                 throw new RuntimeException("Gagal menyimpan data tugas: " + e.getMessage(), e);
             }
         }
+    }
+
+    public void setAll(List<Task> list) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setAll'");
     }
 }
