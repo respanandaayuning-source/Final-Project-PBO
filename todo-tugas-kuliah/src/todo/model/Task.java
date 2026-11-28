@@ -75,6 +75,13 @@ public class Task {
         this.deadline = deadline;
     }
 
+    public void setUpdateDeadline(LocalDateTime deadline) {
+        if (deadline == null) {
+            throw new InvalidTaskException("Deadline tidak boleh kosong");
+        }
+        this.deadline = deadline;
+    }
+
     public String getFormattedDeadline() {
         return deadline.format(DEADLINE_FORMATTER);
     }
@@ -110,9 +117,10 @@ public class Task {
     }
 
     public boolean isInProgress() {
-        if(!done){
+        if (!done) {
             for (SubTask st : subTasks) {
-                if (st.isDone()) return true;
+                if (st.isDone())
+                    return true;
             }
         }
         return false;
@@ -151,7 +159,7 @@ public class Task {
         }
         subTasks.remove(index);
         syncStatusFromSubTasks();
-    }   
+    }
 
     public void toggleSubTaskDone(int index) {
         if (index < 0 || index >= subTasks.size()) {
@@ -202,6 +210,7 @@ public class Task {
 
     @Override
     public String toString() {
-        return String.format("[%07s] %s (%s) - %s | %s", id, title, course, getFormattedDeadline(), getStatus().getLabel());
+        return String.format("[%07s] %s (%s) - %s | %s", id, title, course, getFormattedDeadline(),
+                getStatus().getLabel());
     }
 }
