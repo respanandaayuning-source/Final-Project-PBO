@@ -74,7 +74,7 @@ public class TaskManager {
         }
         existing.setTitle(title);
         existing.setCourse(course);
-        existing.setDeadline(deadline);
+        existing.setUpdateDeadline(deadline);
         existing.setPriority(priority);
         existing.setNotes(notes);
         existing.setDone(done);
