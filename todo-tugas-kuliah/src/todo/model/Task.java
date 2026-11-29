@@ -33,6 +33,18 @@ public class Task {
         this.done = false;
     }
 
+    public static Task restore(int id, String title, String course, LocalDateTime deadline,
+            Priority priority, String notes) {
+        if (deadline == null) {
+            throw new InvalidTaskException("Deadline tidak boleh kosong");
+        }
+        Task t = new Task(title, course, LocalDateTime.now().plusYears(1), priority, notes);
+        t.id = id;
+        t.deadline = deadline;
+        return t;
+    }
+
+
     public static int generateId() {
         return Integer.parseInt(UUID.randomUUID().toString().substring(0, 7), 16);
     }
@@ -69,6 +81,7 @@ public class Task {
     }
 
     public void setDeadline(LocalDateTime deadline) {
+        boolean unchanged = deadline != null && deadline.equals(this.deadline);
         if (deadline == null || deadline.isBefore(LocalDateTime.now())) {
             throw new InvalidTaskException("Deadline tidak boleh kosong atau sudah lewat");
         }
