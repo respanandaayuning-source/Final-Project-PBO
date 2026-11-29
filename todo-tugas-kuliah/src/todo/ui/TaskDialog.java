@@ -357,6 +357,5 @@ public class TaskDialog {
                 }
             }
         }
-        ctx.manager().save();
     }
 }
