@@ -33,6 +33,36 @@ public class Task {
         this.done = false;
     }
 
+    private Task() {
+    }
+    // Membuat kembali objek Task dari data penyimpanan
+    public static Task restore(
+            int id,
+            String title,
+            String course,
+            LocalDateTime deadline,
+            Priority priority,
+            boolean done,
+            String notes,
+            List<SubTask> subTasks) {
+
+        Task task = new Task();
+        task.id = id;
+        task.setTitle(title);
+        task.setCourse(course);
+        // Deadline lama tetap dapat dimuat meski sudah lewat
+        task.deadline = deadline;
+        task.setPriority(priority);
+        task.setNotes(notes);
+        task.done = done;
+
+        if (subTasks != null) {
+            task.subTasks.addAll(subTasks);
+        }
+
+        return task;
+    }
+
     public static int generateId() {
         return Integer.parseInt(UUID.randomUUID().toString().substring(0, 7), 16);
     }
@@ -68,8 +98,10 @@ public class Task {
         return deadline;
     }
 
-    public void setDeadline(LocalDateTime deadline) {
-        if (deadline == null || deadline.isBefore(LocalDateTime.now())) {
+     public void setDeadline(LocalDateTime deadline) {
+        // deadline yang tidak diubah (mis. tugas terlambat yang hanya diedit judulnya) tetap diterima
+        boolean unchanged = deadline != null && deadline.equals(this.deadline);
+        if (deadline == null || (!unchanged && deadline.isBefore(LocalDateTime.now()))) {
             throw new InvalidTaskException("Deadline tidak boleh kosong atau sudah lewat");
         }
         this.deadline = deadline;

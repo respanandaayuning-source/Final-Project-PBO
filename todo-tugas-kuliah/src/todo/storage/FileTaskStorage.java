@@ -6,16 +6,19 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import todo.model.Priority;
+import todo.model.SubTask;
 import todo.model.Task;
 
 public class FileTaskStorage implements TaskStorage {
-    private static final String HEADER = "id,title,course,deadline,priority,done,notes";
-    private static final int COLUMN_COUNT = 7;
+    private static final String HEADER = "id,title,course,deadline,priority,done,notes,subtasks";
+    private static final int COLUMN_COUNT = 8;
+    private static final int LEGACY_COLUMN_COUNT = 7; // versi lama tanpa kolom subtasks
 
     private final Path path;
     private int lastSkippedCount = 0;
@@ -53,7 +56,8 @@ public class FileTaskStorage implements TaskStorage {
             t.getDeadline() == null ? "" : t.getDeadline().format(Task.DEADLINE_FORMATTER),
             t.getPriority() == null ? "" : t.getPriority().name(),
             String.valueOf(t.isDone()),
-            t.getNotes()
+            t.getNotes(),
+            encodeSubTasks(t.getSubTasks())
         };
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < cols.length; i++) {
@@ -63,12 +67,50 @@ public class FileTaskStorage implements TaskStorage {
         return sb.toString();
     }
 
+    // format subtask: "1|judul;0|judul lain" (1 = selesai); karakter % | ; di-escape dengan %25 %7C %3B
+    private String encodeSubTasks(Task t) {
+        StringBuilder sb = new StringBuilder();
+        for (SubTask st : t.getSubTasks()) {
+            if (sb.length() > 0) sb.append(';');
+            sb.append(st.isDone() ? '1' : '0').append('|')
+              .append(st.getTitle().replace("%", "%25").replace("|", "%7C").replace(";", "%3B"));
+        }
+        return sb.toString();
+    }
+
+    private void decodeSubTasks(Task task, String raw) {
+        if (raw == null || raw.isBlank()) return;
+        for (String part : raw.split(";")) {
+            int bar = part.indexOf('|');
+            if (bar < 1) continue;
+            String title = part.substring(bar + 1).replace("%3B", ";").replace("%7C", "|").replace("%25", "%");
+            if (title.isBlank()) continue;
+            SubTask st = new SubTask(title);
+            st.setDone(part.charAt(0) == '1');
+            task.addSubTask(st);
+        }
+    }
+
     private String escape(String value) {
         if (value == null) return "";
         boolean needsQuote = value.contains(",") || value.contains("\"")
                 || value.contains("\n") || value.contains("\r");
         if (!needsQuote) return value;
         return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
+
+    private String encodeSubTasks(List<SubTask> subs) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < subs.size(); i++) {
+            if (i > 0) sb.append(';');
+            SubTask s = subs.get(i);
+            sb.append(s.isDone() ? '1' : '0');
+            for (char c : s.getTitle().toCharArray()) {
+                if (c == '\\' || c == ';') sb.append('\\');
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     @Override
@@ -101,12 +143,15 @@ public class FileTaskStorage implements TaskStorage {
                 System.err.println("Baris data ke-" + (i + 1) + " dilewati (rusak): " + e.getMessage());
             }
         }
+        if (lastSkippedCount > 0) {
+            Files.copy(path, Paths.get(path.toString() + ".bak"), StandardCopyOption.REPLACE_EXISTING);
+        }
         return result;
     }
 
     private Task toTask(List<String> row) {
-        if (row.size() != COLUMN_COUNT) {
-            throw new IllegalArgumentException("jumlah kolom " + row.size() + ", seharusnya " + COLUMN_COUNT);
+        if (row.size() != COLUMN_COUNT && row.size() != LEGACY_COLUMN_COUNT) {
+            throw new IllegalArgumentException("jumlah kolom " + row.size() + ", seharusnya " + COLUMN_COUNT + " (atau " + LEGACY_COLUMN_COUNT + " untuk versi lama)");
         }
         int id = Integer.parseInt(row.get(0).trim());
         String title = row.get(1);
@@ -115,8 +160,43 @@ public class FileTaskStorage implements TaskStorage {
         Priority priority = Priority.valueOf(row.get(4).trim());
         boolean done = Boolean.parseBoolean(row.get(5).trim());
         String notes = row.get(6);
+        List<SubTask> subs = (row.size() == COLUMN_COUNT) ? decodeSubTasks (row.get(7)) : new ArrayList<>();
 
-        return new Task(title, course, deadline, priority, notes);
+        return Task.restore(id, title, course, deadline, priority, done, notes, subs);
+    }
+
+    private List<SubTask> decodeSubTasks(String text) {
+        List<SubTask> result = new ArrayList<>();
+        if (text == null || text.isEmpty()) {
+            return result;
+        }
+
+        StringBuilder entry = new StringBuilder();
+        for (int i = 0; i <= text.length(); i++) {
+            boolean end = (i == text.length());
+            char c = end ? ';' : text.charAt(i);
+
+            if (!end && c == '\\' && i + 1 < text.length()) {
+                entry.append(text.charAt(++i)); // karakter ter-escape dipakai apa adanya
+            } else if (c == ';') {
+                addSubTask(result, entry.toString());
+                entry.setLength(0);
+            } else {
+                entry.append(c);
+            }
+        }
+        return result;
+    }
+
+    private void addSubTask(List<SubTask> target, String entry) {
+        if (entry.isEmpty()) return;
+        char flag = entry.charAt(0);
+        if (flag != '0' && flag != '1') {
+            throw new IllegalArgumentException("format subtask salah: " + entry);
+        }
+        SubTask s = new SubTask(entry.substring(1)); // judul kosong -> InvalidTaskException
+        s.setDone(flag == '1');
+        target.add(s);
     }
 
     private List<List<String>> parseCsv(String text) {
