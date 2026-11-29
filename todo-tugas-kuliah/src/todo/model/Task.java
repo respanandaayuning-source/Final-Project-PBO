@@ -170,6 +170,7 @@ public class Task {
         syncStatusFromSubTasks();
     }
 
+    // status
     public double getCompletionPercentage() {
         if (subTasks.isEmpty()) {
             return done ? 100.0 : 0.0;
@@ -183,7 +184,6 @@ public class Task {
         return (completedCount * 100.0) / subTasks.size();
     }
 
-    // status
     public Status getStatus() {
         if (done) {
             return Status.DONE;
