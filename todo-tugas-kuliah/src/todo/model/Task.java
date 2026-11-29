@@ -192,7 +192,7 @@ public class Task {
         } else if (isOverdue()) {
             return Status.OVERDUE;
         } else {
-            return Status.NOT_DONE;
+            return Status.NOT_STARTED;
         }
     }
 
