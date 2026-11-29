@@ -135,7 +135,7 @@ public class TasksView implements Refreshable {
     private Node board(List<Task> tasks) {
         HBox cols = new HBox(16);
         cols.setAlignment(Pos.TOP_LEFT);
-        Status[] order = {Status.NOT_DONE, Status.IN_PROGRESS, Status.OVERDUE, Status.DONE};
+        Status[] order = {Status.NOT_STARTED, Status.IN_PROGRESS, Status.OVERDUE, Status.DONE};
         String[] names = {"Rencana", "Dikerjakan", "Terlambat", "Selesai"};
         String[] styles = {"rencana", "dikerjakan", "terlambat", "selesai"};
         for (int i = 0; i < order.length; i++) {
