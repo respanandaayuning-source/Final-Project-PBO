@@ -164,7 +164,7 @@ final class Ui {
     static Label priorityBadge(todo.model.Priority p) {
         String cls;
         switch (p) {
-            case HIGHT: cls = "prio-high"; break;
+            case HIGH: cls = "prio-high"; break;
             case LOW:   cls = "prio-low";  break;
             default:    cls = "prio-med";
         }
