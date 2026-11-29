@@ -37,6 +37,16 @@
     <build>
         <sourceDirectory>src</sourceDirectory>
 
+        <!-- gambar, font, dan style.css ikut disalin ke classpath -->
+        <resources>
+            <resource>
+                <directory>src</directory>
+                <excludes>
+                    <exclude>**/*.java</exclude>
+                </excludes>
+            </resource>
+        </resources>
+
         <plugins>
             <!-- Java Compiler -->
             <plugin>

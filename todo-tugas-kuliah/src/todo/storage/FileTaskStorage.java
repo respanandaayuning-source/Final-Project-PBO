@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import todo.model.Priority;
+import todo.model.SubTask;
 import todo.model.Task;
 
 public class FileTaskStorage implements TaskStorage {
@@ -61,6 +62,29 @@ public class FileTaskStorage implements TaskStorage {
             sb.append(escape(cols[i]));
         }
         return sb.toString();
+    }
+
+    private String encodeSubTasks(Task t) {
+        StringBuilder sb = new StringBuilder();
+        for (SubTask st : t.getSubTasks()) {
+            if (sb.length() > 0) sb.append(';');
+            sb.append(st.isDone() ? '1' : '0').append('|')
+              .append(st.getTitle().replace("%", "%25").replace("|", "%7C").replace(";", "%3B"));
+        }
+        return sb.toString();
+    }
+
+    private void decodeSubTasks(Task task, String raw) {
+        if (raw == null || raw.isBlank()) return;
+        for (String part : raw.split(";")) {
+            int bar = part.indexOf('|');
+            if (bar < 1) continue;
+            String title = part.substring(bar + 1).replace("%3B", ";").replace("%7C", "|").replace("%25", "%");
+            if (title.isBlank()) continue;
+            SubTask st = new SubTask(title);
+            st.setDone(part.charAt(0) == '1');
+            task.addSubTask(st);
+        }
     }
 
     private String escape(String value) {
@@ -116,7 +140,12 @@ public class FileTaskStorage implements TaskStorage {
         boolean done = Boolean.parseBoolean(row.get(5).trim());
         String notes = row.get(6);
 
-        return new Task(title, course, deadline, priority, notes);
+        Task task = Task.restore(id, title, course, deadline, priority, notes);
+        if (row.size() == COLUMN_COUNT) {
+            decodeSubTasks(task, row.get(7));
+        }
+        task.setDone(done);
+        return task;
     }
 
     private List<List<String>> parseCsv(String text) {
