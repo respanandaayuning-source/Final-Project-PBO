@@ -98,8 +98,10 @@ public class Task {
         return deadline;
     }
 
-    public void setDeadline(LocalDateTime deadline) {
-        if (deadline == null || deadline.isBefore(LocalDateTime.now())) {
+     public void setDeadline(LocalDateTime deadline) {
+        // deadline yang tidak diubah (mis. tugas terlambat yang hanya diedit judulnya) tetap diterima
+        boolean unchanged = deadline != null && deadline.equals(this.deadline);
+        if (deadline == null || (!unchanged && deadline.isBefore(LocalDateTime.now()))) {
             throw new InvalidTaskException("Deadline tidak boleh kosong atau sudah lewat");
         }
         this.deadline = deadline;
@@ -232,6 +234,6 @@ public class Task {
 
     @Override
     public String toString() {
-        return String.format("[%07s] %s (%s) - %s | %s", id, title, course, getFormattedDeadline(), getStatus().getLabel());
+        return String.format("[%07d] %s (%s) - %s | %s", id, title, course, getFormattedDeadline(), getStatus().getLabel());
     }
 }

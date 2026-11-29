@@ -55,15 +55,11 @@ public class TaskManager {
         }
         Task taskToAdd = task;
         while (findById(taskToAdd.getId()) != null) {
-            taskToAdd = new Task(
-                    task.getTitle(), task.getCourse(), task.getDeadline(), task.getPriority(), task.getNotes());
-            for (SubTask st : task.getSubTasks()) {
-                taskToAdd.addSubTask(new SubTask(st.getTitle()));
-            }
+            taskToAdd.setId(Task.generateId());
         }
-        tasks.add(task);
+        tasks.add(taskToAdd);
         saveChanges();
-        return task;
+        return taskToAdd;
     }
 
     public void updateTask(int id, String title, String course, LocalDateTime deadline, Priority priority, String notes,
@@ -144,13 +140,10 @@ public class TaskManager {
 
     // fitur search 
     private boolean matchesKeyword(Task task, String lowerKeyword) {
-        for (Task t : tasks) {
-            boolean matches = t.getTitle().toLowerCase().contains(lowerKeyword)
-                    || t.getCourse().toLowerCase().contains(lowerKeyword)
-                    || t.getNotes().toLowerCase().contains(lowerKeyword);
-            if (matches) {
-                return true;
-            }
+        if (task.getTitle().toLowerCase().contains(lowerKeyword)
+                || task.getCourse().toLowerCase().contains(lowerKeyword)
+                || task.getNotes().toLowerCase().contains(lowerKeyword)) {
+            return true;
         }
         for (SubTask st : task.getSubTasks()) {
             if (st.getTitle().toLowerCase().contains(lowerKeyword)) {
@@ -269,8 +262,16 @@ public class TaskManager {
         }
     }
 
+    /** Mengganti seluruh isi daftar tugas (dipakai saat memuat data). Tidak menyimpan ulang. */
     public void setAll(List<Task> list) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setAll'");
+        tasks.clear();
+        if (list != null) {
+            tasks.addAll(list);
+        }
+    }
+
+    /** Menyimpan perubahan yang dilakukan langsung pada objek Task/SubTask (mis. dari form edit). */
+    public void save() {
+        saveChanges();
     }
 }
