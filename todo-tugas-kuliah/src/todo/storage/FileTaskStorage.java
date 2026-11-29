@@ -15,8 +15,9 @@ import todo.model.SubTask;
 import todo.model.Task;
 
 public class FileTaskStorage implements TaskStorage {
-    private static final String HEADER = "id,title,course,deadline,priority,done,notes";
-    private static final int COLUMN_COUNT = 7;
+    private static final String HEADER = "id,title,course,deadline,priority,done,notes,subtasks";
+    private static final int COLUMN_COUNT = 8;       // kolom ke-8 (subtasks) opsional saat membaca file lama
+    private static final int MIN_COLUMN_COUNT = 7;
 
     private final Path path;
     private int lastSkippedCount = 0;
@@ -54,7 +55,8 @@ public class FileTaskStorage implements TaskStorage {
             t.getDeadline() == null ? "" : t.getDeadline().format(Task.DEADLINE_FORMATTER),
             t.getPriority() == null ? "" : t.getPriority().name(),
             String.valueOf(t.isDone()),
-            t.getNotes()
+            t.getNotes(),
+            encodeSubTasks(t)
         };
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < cols.length; i++) {
@@ -64,6 +66,7 @@ public class FileTaskStorage implements TaskStorage {
         return sb.toString();
     }
 
+    // format subtask: "1|judul;0|judul lain" (1 = selesai); karakter % | ; di-escape dengan %25 %7C %3B
     private String encodeSubTasks(Task t) {
         StringBuilder sb = new StringBuilder();
         for (SubTask st : t.getSubTasks()) {
@@ -129,7 +132,7 @@ public class FileTaskStorage implements TaskStorage {
     }
 
     private Task toTask(List<String> row) {
-        if (row.size() != COLUMN_COUNT) {
+        if (row.size() != COLUMN_COUNT && row.size() != MIN_COLUMN_COUNT) {
             throw new IllegalArgumentException("jumlah kolom " + row.size() + ", seharusnya " + COLUMN_COUNT);
         }
         int id = Integer.parseInt(row.get(0).trim());
@@ -140,6 +143,7 @@ public class FileTaskStorage implements TaskStorage {
         boolean done = Boolean.parseBoolean(row.get(5).trim());
         String notes = row.get(6);
 
+        // restore(): id asli dipertahankan & deadline yang sudah lewat tetap bisa dimuat
         Task task = Task.restore(id, title, course, deadline, priority, notes);
         if (row.size() == COLUMN_COUNT) {
             decodeSubTasks(task, row.get(7));
