@@ -33,43 +33,17 @@ public class Task {
         this.done = false;
     }
 
-    private Task() {
-    }
-
-    // Membuat kembali objek Task dari data penyimpanan
-    public static Task restore(
-            int id,
-            String title,
-            String course,
-            LocalDateTime deadline,
-            Priority priority,
-            boolean done,
-            String notes,
-            List<SubTask> subTasks) {
-
-        Task task = new Task();
-        task.id = id;
-        task.setTitle(title);
-        task.setCourse(course);
-        // Deadline lama tetap dapat dimuat meski sudah lewat
-        task.deadline = deadline;
-        task.setPriority(priority);
-        task.setNotes(notes);
-        task.done = done;
-
-        if (subTasks != null) {
-            task.subTasks.addAll(subTasks);
+    public static Task restore(int id, String title, String course, LocalDateTime deadline,
+            Priority priority, String notes) {
+        if (deadline == null) {
+            throw new InvalidTaskException("Deadline tidak boleh kosong");
         }
         Task t = new Task(title, course, LocalDateTime.now().plusYears(1), priority, notes);
         t.id = id;
         t.deadline = deadline;
         return t;
     }
-
-    public static int generateId() {
-        return Integer.parseInt(UUID.randomUUID().toString().substring(0, 7), 16);
-    }
-
+    
     public int getId() {
         return id;
     }
