@@ -257,7 +257,7 @@ public class TaskManager {
             try {
                 storage.save(tasks);
             } catch (IOException e) {
-                throw new RuntimeException("Gagal menyimpan data tugas: " + e.getMessage(), e);
+                throw new InvalidTaskException("Gagal menyimpan data tugas: " + e.getMessage(), e);
             }
         }
     }
