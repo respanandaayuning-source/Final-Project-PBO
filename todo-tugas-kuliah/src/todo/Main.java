@@ -9,6 +9,7 @@ import todo.service.TaskManager;
 
 public class Main {
     public static void main(String[] args) {
+        System.out.println("Status Assertion (-ea) aktif: " + Main.class.desiredAssertionStatus());
         TaskManager manager = new TaskManager();
 
         // Uji assert postcondition pada TaskManager.addTask()
