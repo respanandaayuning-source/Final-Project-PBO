@@ -112,7 +112,7 @@
 }
 .icon-btn-danger { -fx-background-color: -todo-danger-bg; }
 
-/* ===== CHIP (prioritas, kategori, status) ===== */
+/* ===== CHIP (prioritas, matakuliah , status) ===== */
 .chip {
     -fx-background-radius: 999;
     -fx-padding: 4 12 4 12;
@@ -264,7 +264,7 @@
 .day-header-today { -fx-background-color: #E8EEDD; }
 .today-pill { -fx-background-color: -todo-forest; -fx-text-fill: -todo-card; -fx-background-radius: 999; -fx-padding: 3 10 3 10; }
 .day-task { -fx-background-radius: 14; -fx-padding: 12; }
-.day-task-not_done    { -fx-background-color: #EFF1E6; }
+.day-task-not_started    { -fx-background-color: #EBEFE2; }
 .day-task-in_progress { -fx-background-color: #F6EDD8; }
 .day-task-done        { -fx-background-color: #EBEFE2; }
 .day-task-overdue     { -fx-background-color: #F8E7E1; }
@@ -359,3 +359,18 @@
            -fx-background-insets: 0; -fx-border-width: 0; -fx-padding: 6 12 6 12; -fx-font-size: 12px; -fx-cursor: hand; }
 .dur-btn-active { -fx-background-color: -todo-card; -fx-text-fill: -todo-ink; }
 .dur-btn:disabled { -fx-opacity: 0.55; }
+
+
+/* daftar subtugas bersarang di kartu "Tugas hari ini" */
+.sub-toggle { -fx-padding: 2 0 2 0; }
+.sub-toggle:hover .label { -fx-text-fill: -todo-ink; }
+.sub-list { -fx-border-color: transparent transparent transparent #E1E6D3; -fx-border-width: 0 0 0 1.5; -fx-padding: 0 0 0 14; }
+.sub-item { -fx-padding: 9 0 9 0; -fx-border-color: transparent transparent #EEF0E3 transparent; -fx-border-width: 0 0 1 0; }
+.sub-item:last-child { -fx-border-color: transparent; }
+.sub-check .box { -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 2;
+                  -fx-min-width: 18; -fx-pref-width: 18; -fx-max-width: 18;
+                  -fx-min-height: 18; -fx-pref-height: 18; -fx-max-height: 18; }
+
+/* ubah nama pengguna di banner */
+.name-field { -fx-background-color: rgba(255,255,249,0.95); -fx-background-radius: 12; -fx-text-fill: -todo-ink;
+              -fx-font-family: "Fraunces 72pt"; -fx-font-size: 28px; -fx-padding: 2 12 2 12; }

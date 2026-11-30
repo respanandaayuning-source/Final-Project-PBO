@@ -66,7 +66,7 @@ public class TaskManager {
         }
         existing.setTitle(title);
         existing.setCourse(course);
-        existing.setUpdateDeadline(deadline);
+        existing.setDeadline(deadline);
         existing.setPriority(priority);
         existing.setNotes(notes);
         existing.setDone(done);
@@ -257,5 +257,18 @@ public class TaskManager {
                 throw new InvalidTaskException("Gagal menyimpan data tugas: " + e.getMessage(), e);
             }
         }
+    }
+
+    /** Mengganti seluruh isi daftar tugas (dipakai saat memuat data). Tidak menyimpan ulang. */
+    public void setAll(List<Task> list) {
+        tasks.clear();
+        if (list != null) {
+            tasks.addAll(list);
+        }
+    }
+
+    /** Menyimpan perubahan yang dilakukan langsung pada objek Task/SubTask (mis. dari form edit). */
+    public void save() {
+        saveChanges();
     }
 }

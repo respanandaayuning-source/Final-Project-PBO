@@ -35,7 +35,7 @@ public class TasksView implements Refreshable {
     private final VBox root = new VBox(20);
 
     private Mode mode = Mode.BOARD;
-    private String category = null;      // null = semua kategori
+    private String category = null;      // null = semua matakuliah
     private boolean sortByPriority = false;
 
     public TasksView(AppContext ctx) {
@@ -49,7 +49,7 @@ public class TasksView implements Refreshable {
     }
 
     // ------------------------------------------------------------ data
-    /** Daftar tugas setelah pencarian, filter kategori, dan urutan diterapkan (memakai method TaskManager). */
+    /** Daftar tugas setelah pencarian, filter matakuliah, dan urutan diterapkan (memakai method TaskManager). */
     private List<Task> visibleTasks() {
         List<Task> ordered = sortByPriority ? ctx.manager().sortByPriority() : ctx.manager().sortByDeadline();
         String q = ctx.query();
@@ -69,7 +69,7 @@ public class TasksView implements Refreshable {
     // ------------------------------------------------------------ tampilan
     @Override
     public void refresh() {
-        // kategori yang sudah tidak ada lagi (mis. tugasnya dihapus) dikembalikan ke "semua"
+        // matakuliah yang sudah tidak ada lagi (mis. tugasnya dihapus) dikembalikan ke "semua"
         if (category != null && ctx.manager().getAllCourses().stream().noneMatch(c -> c.equalsIgnoreCase(category))) {
             category = null;
         }
@@ -93,10 +93,10 @@ public class TasksView implements Refreshable {
         HBox seg = Ui.row(0, boardBtn, listBtn);
         seg.getStyleClass().add("seg");
 
-        // filter kategori
-        Button cat = Ui.button(category == null ? "Semua kategori" : category, Icons.of("filter", 16, Ui.INK), "btn-white");
+        // filter matakuliah
+        Button cat = Ui.button(category == null ? "Semua mata kuliah" : category, Icons.of("filter", 16, Ui.INK), "btn-white");
         ContextMenu catMenu = new ContextMenu();
-        MenuItem allItem = new MenuItem("Semua kategori");
+        MenuItem allItem = new MenuItem("Semua mata kuliah");
         allItem.setOnAction(e -> { category = null; refresh(); });
         catMenu.getItems().add(allItem);
         for (String c : ctx.manager().getAllCourses()) {
@@ -163,9 +163,7 @@ public class TasksView implements Refreshable {
             if (inCol.isEmpty()) {
                 body.getChildren().add(Ui.label("Belum ada tugas di sini.", "s12", "muted"));
             }
-            Button add = Ui.button("Tambah tugas", Icons.of("plus", 14, Ui.MUTED), "btn-ghost");
-            add.setOnAction(e -> ctx.openAdd(null));
-            body.getChildren().add(add);
+            
 
             body.getStyleClass().addAll("board-col", "board-col-" + styles[i]);
             body.setPrefWidth(10);
@@ -253,7 +251,7 @@ public class TasksView implements Refreshable {
             }
             grid.getColumnConstraints().add(cc);
         }
-        String[] heads = {"", "Nama tugas", "Kategori", "Prioritas", "Status", "Jadwal", "Progres", "Aksi"};
+        String[] heads = {"", "Nama tugas", "Mata Kuliah", "Prioritas", "Status", "Jadwal", "Progres", "Aksi"};
         for (int i = 0; i < heads.length; i++) {
             Label h = Ui.label(heads[i], "s13", "muted");
             GridPane.setMargin(h, new Insets(15, 0, 15, 8));

@@ -8,6 +8,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
@@ -26,23 +30,32 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 
+import todo.model.SubTask;
 import todo.model.Task;
 
-/** Halaman "Ringkasan": banner, timer fokus, tugas hari ini, kalender bulanan + agenda, statistik. */
+// Halaman depan : banner, timer fokus, tugas hari ini, kalender bulanan + agenda, statistik. 
 public class DashboardView implements Refreshable {
-    /** Nama yang tampil di sapaan. Ganti sesuai pengguna. */
-    public static final String USER_NAME = "Alya";
+    // Nama yang tampil di sapaan. 
+    public static final String USER_NAME = "User";
 
     private enum Filter { SEMUA, AKTIF, SELESAI }
-
     private final AppContext ctx;
     private final GridPane root = new GridPane();
 
+    private final HBox greetingRow = new HBox(10);   
     private final Label dateLabel = Ui.label("", "s11", "dm-medium", "on-image");
     private final VBox tasksCard = new VBox();
     private final VBox calendarCard = new VBox();
     private final VBox statsPanel = new VBox();
+
+    // Satu ScrollPane untuk daftar tugas hari ini. 
+    private final ScrollPane todayScroll = new ScrollPane();
+
+    // Tugas (id) yang daftar subtugasnya dibuka/ditutup pengguna.. 
+    private final Map<Integer, Boolean> expanded = new HashMap<>();
 
     private Filter filter = Filter.SEMUA;
     private boolean sortByPriority = false;
@@ -66,6 +79,15 @@ public class DashboardView implements Refreshable {
         r1.setVgrow(Priority.ALWAYS);
         RowConstraints r2 = new RowConstraints(184, 184, 184);
         root.getRowConstraints().addAll(r0, r1, r2);
+
+        // scroll hanya ada di dalam kartu "Tugas hari ini": judul, tab, dan footer tetap diam
+        todayScroll.setFitToWidth(true);
+        todayScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        todayScroll.getStyleClass().add("clear-scroll");
+        todayScroll.setMinHeight(0);
+        todayScroll.setPrefHeight(0);                 // tinggi ditentukan kartu, bukan isi daftar
+        VBox.setVgrow(todayScroll, Priority.ALWAYS);
+        tasksCard.setMinHeight(0);
 
         tasksCard.getStyleClass().add("card");
         calendarCard.getStyleClass().add("card");
@@ -102,10 +124,10 @@ public class DashboardView implements Refreshable {
         Region shade = new Region();
         shade.getStyleClass().add("banner-shade");
 
-        Label greeting = Ui.serif("Halo, " + USER_NAME + ". Pelan, tapi sampai.", "greeting");
-        greeting.getStyleClass().add("on-image");
-        Label sub = Ui.label("Beri ruang untuk fokus. Hal-hal baik dimulai dari satu tugas kecil.", "s14", "on-image");
-        VBox text = new VBox(4, dateLabel, greeting, sub);
+        greetingRow.setAlignment(Pos.CENTER_LEFT);
+        showGreeting();
+        Label sub = Ui.label("Let's make today a little more productive.", "s14", "on-image");
+        VBox text = new VBox(4, dateLabel, greetingRow, sub);
         text.setAlignment(Pos.CENTER_LEFT);
         text.setPadding(new Insets(0, 28, 0, 14));
         StackPane.setAlignment(text, Pos.CENTER_LEFT);
@@ -115,6 +137,44 @@ public class DashboardView implements Refreshable {
         return banner;
     }
 
+    /** Sapaan biasa: "Halo, <nama>. ..." + ikon pensil untuk mengganti nama. */
+    private void showGreeting() {
+    Label greeting = Ui.serif("Welcome back, " + UserSettings.getName(), "greeting");
+    greeting.getStyleClass().add("on-image");
+    Button edit = Ui.iconButton(Icons.of("edit", 16, "#FFFFFF"), "icon-btn-ghost");
+    edit.setOnAction(e -> showNameEditor());
+    greetingRow.getChildren().setAll(greeting, edit);
+    }
+
+    /** Mode ubah nama: kolom teks di tempat sapaan. Enter = simpan, Esc = batal. */
+    private void showNameEditor() {
+    Label hello = Ui.serif("Welcome back,", "greeting");
+    hello.getStyleClass().add("on-image");
+    TextField field = new TextField(UserSettings.getName());
+    field.getStyleClass().add("name-field");
+    field.setPrefColumnCount(10);
+    Label hint = Ui.label("Enter untuk simpan \u00B7 Esc batal", "s12", "on-image");
+
+    Runnable save = () -> {
+        UserSettings.setName(field.getText());
+        showGreeting();
+    };
+    field.setOnAction(e -> save.run());
+    field.setOnKeyPressed(e -> {
+        if (e.getCode() == KeyCode.ESCAPE) {
+            showGreeting();
+            e.consume();
+        }
+    });
+    field.focusedProperty().addListener((o, was, now) -> {
+        if (!now && greetingRow.getChildren().contains(field)) save.run();
+    });
+    greetingRow.getChildren().setAll(hello, field, hint);
+    javafx.application.Platform.runLater(() -> {
+        field.requestFocus();
+        field.selectAll();
+    });
+    }
     // ---------------------------------------------------------------- tugas hari ini
     private List<Task> todayTasks() {
         LocalDate today = LocalDate.now();
@@ -123,6 +183,12 @@ public class DashboardView implements Refreshable {
     }
 
     private void buildTasksCard() {
+        buildTasksCard(true);
+    }
+
+    // keepScroll = true: posisi scroll dipertahankan (mis. setelah mencentang subtugas); false: kembali ke atas.
+    private void buildTasksCard(boolean keepScroll) {
+        double offset = scrollOffset();
         List<Task> today = todayTasks();
         long done = today.stream().filter(Task::isDone).count();
         long active = today.size() - done;
@@ -142,9 +208,9 @@ public class DashboardView implements Refreshable {
         Button sortBtn = Ui.iconButton(Icons.of("filter", 18, Ui.MUTED), "icon-btn-ghost");
         ContextMenu menu = new ContextMenu();
         MenuItem byTime = new MenuItem("Urutkan menurut jam");
-        byTime.setOnAction(e -> { sortByPriority = false; refresh(); });
+        byTime.setOnAction(e -> { sortByPriority = false; buildTasksCard(false); });
         MenuItem byPrio = new MenuItem("Urutkan menurut prioritas");
-        byPrio.setOnAction(e -> { sortByPriority = true; refresh(); });
+        byPrio.setOnAction(e -> { sortByPriority = true; buildTasksCard(false); });
         menu.getItems().addAll(byTime, byPrio);
         sortBtn.setOnAction(e -> menu.show(sortBtn, Side.BOTTOM, 0, 0));
         tabs.getChildren().addAll(Ui.grow(), sortBtn);
@@ -155,18 +221,14 @@ public class DashboardView implements Refreshable {
                 .collect(Collectors.toList());
         if (shown.isEmpty()) {
             Label empty = Ui.label(today.isEmpty() ? "Belum ada tugas untuk hari ini. Nikmati waktu luangmu."
-                    : "Tidak ada tugas di kategori ini.", "s13", "muted");
+                    : "Tidak ada tugas di mata kuliah ini.", "s13", "muted");
             empty.setPadding(new Insets(28, 0, 28, 0));
             list.getChildren().add(empty);
         }
         for (Task t : shown) {
             list.getChildren().add(taskRow(t));
         }
-        ScrollPane scroll = new ScrollPane(list);
-        scroll.setFitToWidth(true);
-        scroll.getStyleClass().add("clear-scroll");
-        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        VBox.setVgrow(scroll, Priority.ALWAYS);
+        todayScroll.setContent(list);
 
         Label footText = Ui.label(done + " tugas sudah selesai." + (done > 0 ? " Kerja bagus!" : ""), "s12", "muted");
         HBox footer = Ui.row(8, Icons.of("check-circle", 16, Ui.MUTED), footText, Ui.grow(),
@@ -175,9 +237,30 @@ public class DashboardView implements Refreshable {
         footer.setOnMouseClicked(e -> ctx.navigate(AppContext.Tab.SEMUA_TUGAS));
         footer.setCursor(javafx.scene.Cursor.HAND);
 
-        tasksCard.getChildren().setAll(header, tabs, scroll, footer);
+        tasksCard.getChildren().setAll(header, tabs, todayScroll, footer);
         tasksCard.setSpacing(16);
         tasksCard.setPadding(new Insets(24));
+        restoreScroll(keepScroll ? offset : 0);
+    }
+
+    /** Jarak scroll saat ini dalam piksel dari atas daftar. */
+    private double scrollOffset() {
+        Node c = todayScroll.getContent();
+        if (!(c instanceof Region)) return 0;
+        double extra = ((Region) c).getHeight() - todayScroll.getViewportBounds().getHeight();
+        return extra <= 0 ? 0 : todayScroll.getVvalue() * extra;
+    }
+
+    /** Mengembalikan posisi scroll setelah daftar digambar ulang (menunggu tata letak selesai). */
+    private void restoreScroll(double offsetPx) {
+        Platform.runLater(() -> {
+            Node c = todayScroll.getContent();
+            if (!(c instanceof Region)) return;
+            todayScroll.applyCss();
+            todayScroll.layout();
+            double extra = ((Region) c).getHeight() - todayScroll.getViewportBounds().getHeight();
+            todayScroll.setVvalue(extra <= 0 ? 0 : Math.max(0, Math.min(1, offsetPx / extra)));
+        });
     }
 
     private Node tab(String text, long count, Filter f) {
@@ -185,7 +268,7 @@ public class DashboardView implements Refreshable {
         b.getStyleClass().add("pill-tab");
         if (filter == f) b.getStyleClass().add("pill-tab-active");
         b.setFocusTraversable(false);
-        b.setOnAction(e -> { filter = f; buildTasksCard(); });
+        b.setOnAction(e -> { filter = f; buildTasksCard(false); });
         return b;
     }
 
@@ -197,7 +280,7 @@ public class DashboardView implements Refreshable {
         Label title = Ui.label(t.getTitle(), "s15", "dm-medium");
         title.setMaxWidth(Double.MAX_VALUE);
         if (t.isDone()) title.getStyleClass().add("task-done");
-        String course = t.getCourse().isEmpty() ? "Tanpa kategori" : t.getCourse();
+        String course = t.getCourse().isEmpty() ? "Tanpa mata kuliah" : t.getCourse();
         Label meta = Ui.label(course + "  · " + Ui.time(t.getDeadline()), "s11", "muted");
         VBox texts = new VBox(6, title, meta);
         texts.setOnMouseClicked(e -> ctx.openEdit(t));
@@ -206,10 +289,67 @@ public class DashboardView implements Refreshable {
 
         Label chip = Ui.chip(Ui.priorityText(t.getPriority()), Ui.priorityChipClass(t.getPriority()));
 
-        HBox row = new HBox(14, box, texts, chip);
-        row.setAlignment(Pos.CENTER_LEFT);
+        HBox head = new HBox(14, box, texts, chip);
+        head.setAlignment(Pos.CENTER_LEFT);
+
+        VBox row = new VBox(head);
         row.getStyleClass().add("task-row");
+        if (!t.getSubTasks().isEmpty()) {
+            row.getChildren().add(subtaskArea(t));
+        }
         return row;
+    }
+
+    // ---------------------------------------------------------------- daftar subtugas bersarang
+    /** Baris "x/y subtugas selesai" yang bisa diklik, dan di bawahnya daftar subtugas bila dibuka. */
+    private Node subtaskArea(Task t) {
+        List<SubTask> subs = t.getSubTasks();
+        long doneCount = subs.stream().filter(SubTask::isDone).count();
+        // aturan bawaan: terbuka bila baru sebagian subtugas yang selesai; pilihan pengguna menimpa aturan ini
+        boolean open = expanded.getOrDefault(t.getId(), doneCount > 0 && doneCount < subs.size());
+
+        HBox toggle = Ui.row(6, Icons.of(open ? "down" : "right", 12, Ui.MUTED),
+                Ui.label(doneCount + "/" + subs.size() + " subtugas selesai", "s11", "muted"));
+        toggle.getStyleClass().add("sub-toggle");
+        toggle.setCursor(javafx.scene.Cursor.HAND);
+        toggle.setOnMouseClicked(e -> {
+            expanded.put(t.getId(), !open);
+            buildTasksCard(true);
+        });
+
+        VBox area = new VBox(toggle);
+        area.setPadding(new Insets(10, 0, 0, 36));      // sejajar dengan judul tugas (lebar kotak centang + jarak)
+
+        if (open) {
+            VBox items = new VBox();
+            items.getStyleClass().add("sub-list");
+            for (int i = 0; i < subs.size(); i++) {
+                final int index = i;
+                SubTask st = subs.get(i);
+                CheckBox cb = new CheckBox();
+                cb.getStyleClass().add("sub-check");
+                cb.setSelected(st.isDone());
+                cb.setOnAction(e -> {
+                    try {
+                        ctx.manager().toggleSubTaskDone(t.getId(), index);
+                        ctx.changed();
+                    } catch (RuntimeException ex) {
+                        ctx.toast(ex.getMessage());
+                    }
+                });
+                Label text = Ui.label(st.getTitle(), "s12");
+                text.setWrapText(true);
+                text.setMinWidth(0);
+                if (st.isDone()) text.getStyleClass().add("task-done");
+                HBox item = new HBox(12, cb, text);
+                item.setAlignment(Pos.CENTER_LEFT);
+                item.getStyleClass().add("sub-item");
+                items.getChildren().add(item);
+            }
+            VBox.setMargin(items, new Insets(8, 0, 0, 0));
+            area.getChildren().add(items);
+        }
+        return area;
     }
 
     // ---------------------------------------------------------------- kalender bulanan + agenda

@@ -22,7 +22,7 @@ import javafx.scene.layout.VBox;
 import todo.model.Status;
 import todo.model.Task;
 
-/** Halaman "Kalender": satu minggu, tujuh kolom hari. */
+// Halaman Kalender: satu minggu, tujuh kolom hari.
 public class CalendarView implements Refreshable {
     private final AppContext ctx;
     private final VBox root = new VBox(24);
@@ -43,12 +43,12 @@ public class CalendarView implements Refreshable {
         LocalDate today = LocalDate.now();
         LocalDate weekEnd = weekStart.plusDays(6);
 
-        // ---- judul + tombol tambah
+        // judul + tombol tambah
         Button add = Ui.button("Tambah tugas", Icons.of("plus", 16, Ui.CARD), "btn-primary");
         add.setOnAction(e -> ctx.openAdd(today));
         HBox titleRow = Ui.row(0, Ui.serif("Kalender", "page-title"), Ui.grow(), add);
 
-        // ---- rentang minggu + navigasi
+        // rentang minggu + navigasi
         String range = weekStart.getMonthValue() == weekEnd.getMonthValue()
                 ? weekStart.getDayOfMonth() + " – " + Ui.fullDate(weekEnd)
                 : Ui.shortDate(weekStart) + " – " + Ui.fullDate(weekEnd);
@@ -57,13 +57,14 @@ public class CalendarView implements Refreshable {
             weekStart = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
             refresh();
         });
+
         Button prev = Ui.iconButton(Icons.of("left", 18, Ui.INK), "icon-btn-white");
         Button next = Ui.iconButton(Icons.of("right", 18, Ui.INK), "icon-btn-white");
         prev.setOnAction(e -> { weekStart = weekStart.minusWeeks(1); refresh(); });
         next.setOnAction(e -> { weekStart = weekStart.plusWeeks(1); refresh(); });
         HBox rangeRow = Ui.row(8, Ui.serif(range, "range-title"), Ui.grow(), thisWeek, prev, next);
 
-        // ---- tujuh kolom
+        // tujuh kolom
         List<Task> all = ctx.manager().getAll();
         HBox columns = new HBox(14);
         VBox.setVgrow(columns, Priority.ALWAYS);
@@ -76,7 +77,7 @@ public class CalendarView implements Refreshable {
             columns.getChildren().add(col);
         }
 
-        // ---- ringkasan bawah
+        // ringkasan bawah
         List<Task> week = all.stream().filter(t -> {
             LocalDate d = t.getDeadline().toLocalDate();
             return !d.isBefore(weekStart) && !d.isAfter(weekEnd);
