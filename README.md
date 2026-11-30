@@ -5,9 +5,9 @@ Final Project Java (GUI JavaFX) - Kelompok 6
 ## Anggota & peran
 | Anggota | Peran | Folder utama |
 |---|---|---|
-| Phoebe | Logika backend | `model/`, `exception/`, `service/TaskManager`, `service/ReminderService` |
-| Respananda | GUI | `ui/` |
-| Lucyana | Penyimpanan, integrasi, dokumentasi | `storage/`, `Main`, `service/TaskStatistics` |
+| Phoebe (L0125060) | Logika backend | `model/`, `exception/`, `service/TaskManager`, `service/ReminderService` |
+| Respananda (L0125064) | GUI | `ui/` |
+| Lucyana (L0125121) | Penyimpanan, integrasi, dokumentasi | `storage/`, `Main`, `service/TaskStatistics` |
 
 ## Struktur
 ```
