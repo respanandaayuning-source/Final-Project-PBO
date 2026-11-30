@@ -1,6 +1,6 @@
 # Final Project PBO: Aplikasi Manajemen Tugas Kuliah dengan Pengingat Deadline
 
-Final Project Java (GUI Swing) - Kelompok ___
+Final Project Java (GUI JavaFX) - Kelompok 6
 
 ## Anggota & peran
 | Anggota | Peran | Folder utama |
@@ -30,7 +30,4 @@ java -jar todo-app.jar
 ```
 Atau jalankan `todo.Main` dari IDE (set working directory ke root proyek).
 
-## Aturan bersama
-- Format tanggal: `dd-MM-yyyy`
-- Satu orang = satu branch (`fitur-logika`, `fitur-gui`, `fitur-storage`), gabung lewat pull request
-- Jangan ubah signature method kontrak tanpa kabar ke anggota lain
+Atau extract folder TodoApp dari file .zip
