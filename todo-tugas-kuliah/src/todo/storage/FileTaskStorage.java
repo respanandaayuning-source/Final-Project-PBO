@@ -99,19 +99,7 @@ public class FileTaskStorage implements TaskStorage {
         return "\"" + value.replace("\"", "\"\"") + "\"";
     }
 
-    private String encodeSubTasks(List<SubTask> subs) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < subs.size(); i++) {
-            if (i > 0) sb.append(';');
-            SubTask s = subs.get(i);
-            sb.append(s.isDone() ? '1' : '0');
-            for (char c : s.getTitle().toCharArray()) {
-                if (c == '\\' || c == ';') sb.append('\\');
-                sb.append(c);
-            }
-        }
-        return sb.toString();
-    }
+    
 
     @Override
     public List<Task> load() throws IOException {
