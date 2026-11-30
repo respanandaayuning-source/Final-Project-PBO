@@ -33,34 +33,16 @@ public class Task {
         this.done = false;
     }
 
-    private Task() {
-    }
-    // Membuat kembali objek Task dari data penyimpanan
-    public static Task restore(
-            int id,
-            String title,
-            String course,
-            LocalDateTime deadline,
-            Priority priority,
-            boolean done,
-            String notes,
-            List<SubTask> subTasks) {
-
-        Task task = new Task();
-        task.id = id;
-        task.setTitle(title);
-        task.setCourse(course);
-        // Deadline lama tetap dapat dimuat meski sudah lewat
-        task.deadline = deadline;
-        task.setPriority(priority);
-        task.setNotes(notes);
-        task.done = done;
-
-        if (subTasks != null) {
-            task.subTasks.addAll(subTasks);
+    /** Membuat Task dari data tersimpan (deadline boleh sudah lewat). Dipakai FileTaskStorage. */
+    public static Task restore(int id, String title, String course, LocalDateTime deadline,
+            Priority priority, String notes) {
+        if (deadline == null) {
+            throw new InvalidTaskException("Deadline tidak boleh kosong");
         }
-
-        return task;
+        Task t = new Task(title, course, LocalDateTime.now().plusYears(1), priority, notes);
+        t.id = id;
+        t.deadline = deadline;
+        return t;
     }
 
     public static int generateId() {
@@ -98,7 +80,7 @@ public class Task {
         return deadline;
     }
 
-     public void setDeadline(LocalDateTime deadline) {
+    public void setDeadline(LocalDateTime deadline) {
         // deadline yang tidak diubah (mis. tugas terlambat yang hanya diedit judulnya) tetap diterima
         boolean unchanged = deadline != null && deadline.equals(this.deadline);
         if (deadline == null || (!unchanged && deadline.isBefore(LocalDateTime.now()))) {
@@ -149,10 +131,9 @@ public class Task {
     }
 
     public boolean isInProgress() {
-        if (!done) {
+        if(!done){
             for (SubTask st : subTasks) {
-                if (st.isDone())
-                    return true;
+                if (st.isDone()) return true;
             }
         }
         return false;
@@ -191,7 +172,7 @@ public class Task {
         }
         subTasks.remove(index);
         syncStatusFromSubTasks();
-    }
+    }   
 
     public void toggleSubTaskDone(int index) {
         if (index < 0 || index >= subTasks.size()) {
@@ -202,7 +183,6 @@ public class Task {
         syncStatusFromSubTasks();
     }
 
-    // status
     public double getCompletionPercentage() {
         if (subTasks.isEmpty()) {
             return done ? 100.0 : 0.0;
@@ -216,6 +196,7 @@ public class Task {
         return (completedCount * 100.0) / subTasks.size();
     }
 
+    // status
     public Status getStatus() {
         if (done) {
             return Status.DONE;
@@ -242,7 +223,6 @@ public class Task {
 
     @Override
     public String toString() {
-        return String.format("[%07s] %s (%s) - %s | %s", id, title, course, getFormattedDeadline(),
-                getStatus().getLabel());
+        return String.format("[%07d] %s (%s) - %s | %s", id, title, course, getFormattedDeadline(), getStatus().getLabel());
     }
 }

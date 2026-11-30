@@ -15,7 +15,11 @@ import todo.model.Task;
 import todo.model.SubTask;
 import todo.storage.TaskStorage;
 
-
+/**
+ * Logika inti: tambah, ubah, hapus, cari, filter, sort. (Anggota 1)
+ * Nama method adalah KONTRAK dengan GUI (Anggota 2) dan Main (Anggota 3).
+ * Jangan ubah signature tanpa kabar-kabar.
+ */
 public class TaskManager {
     private final List<Task> tasks;
     private final TaskStorage storage;
@@ -66,7 +70,7 @@ public class TaskManager {
         }
         existing.setTitle(title);
         existing.setCourse(course);
-        existing.setUpdateDeadline(deadline);
+        existing.setDeadline(deadline);
         existing.setPriority(priority);
         existing.setNotes(notes);
         existing.setDone(done);
@@ -256,5 +260,18 @@ public class TaskManager {
                 throw new RuntimeException("Gagal menyimpan data tugas: " + e.getMessage(), e);
             }
         }
+    }
+
+    /** Mengganti seluruh isi daftar tugas (dipakai saat memuat data). Tidak menyimpan ulang. */
+    public void setAll(List<Task> list) {
+        tasks.clear();
+        if (list != null) {
+            tasks.addAll(list);
+        }
+    }
+
+    /** Menyimpan perubahan yang dilakukan langsung pada objek Task/SubTask (mis. dari form edit). */
+    public void save() {
+        saveChanges();
     }
 }

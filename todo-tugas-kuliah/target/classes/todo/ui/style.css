@@ -359,3 +359,14 @@
            -fx-background-insets: 0; -fx-border-width: 0; -fx-padding: 6 12 6 12; -fx-font-size: 12px; -fx-cursor: hand; }
 .dur-btn-active { -fx-background-color: -todo-card; -fx-text-fill: -todo-ink; }
 .dur-btn:disabled { -fx-opacity: 0.55; }
+
+
+/* daftar subtugas bersarang di kartu "Tugas hari ini" */
+.sub-toggle { -fx-padding: 2 0 2 0; }
+.sub-toggle:hover .label { -fx-text-fill: -todo-ink; }
+.sub-list { -fx-border-color: transparent transparent transparent #E1E6D3; -fx-border-width: 0 0 0 1.5; -fx-padding: 0 0 0 14; }
+.sub-item { -fx-padding: 9 0 9 0; -fx-border-color: transparent transparent #EEF0E3 transparent; -fx-border-width: 0 0 1 0; }
+.sub-item:last-child { -fx-border-color: transparent; }
+.sub-check .box { -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 2;
+                  -fx-min-width: 18; -fx-pref-width: 18; -fx-max-width: 18;
+                  -fx-min-height: 18; -fx-pref-height: 18; -fx-max-height: 18; }
