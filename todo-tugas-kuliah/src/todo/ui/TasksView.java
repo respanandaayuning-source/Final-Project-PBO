@@ -163,9 +163,7 @@ public class TasksView implements Refreshable {
             if (inCol.isEmpty()) {
                 body.getChildren().add(Ui.label("Belum ada tugas di sini.", "s12", "muted"));
             }
-            Button add = Ui.button("Tambah tugas", Icons.of("plus", 14, Ui.MUTED), "btn-ghost");
-            add.setOnAction(e -> ctx.openAdd(null));
-            body.getChildren().add(add);
+            
 
             body.getStyleClass().addAll("board-col", "board-col-" + styles[i]);
             body.setPrefWidth(10);

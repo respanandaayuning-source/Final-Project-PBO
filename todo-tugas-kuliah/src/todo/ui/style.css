@@ -264,7 +264,7 @@
 .day-header-today { -fx-background-color: #E8EEDD; }
 .today-pill { -fx-background-color: -todo-forest; -fx-text-fill: -todo-card; -fx-background-radius: 999; -fx-padding: 3 10 3 10; }
 .day-task { -fx-background-radius: 14; -fx-padding: 12; }
-.day-task-not_done    { -fx-background-color: #EFF1E6; }
+.day-task-not_started    { -fx-background-color: #EBEFE2; }
 .day-task-in_progress { -fx-background-color: #F6EDD8; }
 .day-task-done        { -fx-background-color: #EBEFE2; }
 .day-task-overdue     { -fx-background-color: #F8E7E1; }

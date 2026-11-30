@@ -121,9 +121,9 @@ public class DashboardView implements Refreshable {
         Region shade = new Region();
         shade.getStyleClass().add("banner-shade");
 
-        Label greeting = Ui.serif("Halo, " + USER_NAME + ". Pelan, tapi sampai.", "greeting");
+        Label greeting = Ui.serif( "Welcome back, " + USER_NAME , "greeting");
         greeting.getStyleClass().add("on-image");
-        Label sub = Ui.label("Beri ruang untuk fokus. Hal-hal baik dimulai dari satu tugas kecil.", "s14", "on-image");
+        Label sub = Ui.label("Let's make today a little more productive.", "s14", "on-image");
         VBox text = new VBox(4, dateLabel, greeting, sub);
         text.setAlignment(Pos.CENTER_LEFT);
         text.setPadding(new Insets(0, 28, 0, 14));
