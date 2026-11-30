@@ -232,12 +232,12 @@ public class Task {
         return !done && deadline != null && LocalDateTime.now().isAfter(deadline);
     }
 
-    public boolean isDueWithinHours(long hours) {
+    public boolean isDueWithinADay() {
         if (done || deadline == null) {
             return false;
         }
         LocalDateTime now = LocalDateTime.now();
-        return !now.isAfter(deadline) && now.plusHours(hours).isAfter(deadline);
+        return !now.isAfter(deadline) && now.plusHours(24).isAfter(deadline);
     }
 
     @Override

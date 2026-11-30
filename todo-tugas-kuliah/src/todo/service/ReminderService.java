@@ -21,7 +21,7 @@ public class ReminderService {
     public List<Task> getDueSoon() {
         List<Task> dueSoon = new ArrayList<>();
         for (Task t : manager.getAll()) {
-            if (t.isDueWithinHours(24) && !t.isDone()) {
+            if (t.isDueWithinADay() && !t.isDone()) {
                 dueSoon.add(t);
             }
         }
