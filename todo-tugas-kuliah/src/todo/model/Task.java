@@ -35,6 +35,7 @@ public class Task {
 
     private Task() {
     }
+
     // Membuat kembali objek Task dari data penyimpanan
     public static Task restore(
             int id,
@@ -98,8 +99,9 @@ public class Task {
         return deadline;
     }
 
-     public void setDeadline(LocalDateTime deadline) {
-        // deadline yang tidak diubah (mis. tugas terlambat yang hanya diedit judulnya) tetap diterima
+    public void setDeadline(LocalDateTime deadline) {
+        // deadline yang tidak diubah (mis. tugas terlambat yang hanya diedit judulnya)
+        // tetap diterima
         boolean unchanged = deadline != null && deadline.equals(this.deadline);
         if (deadline == null || (!unchanged && deadline.isBefore(LocalDateTime.now()))) {
             throw new InvalidTaskException("Deadline tidak boleh kosong atau sudah lewat");
@@ -163,6 +165,7 @@ public class Task {
         if (subTasks.isEmpty()) {
             return;
         }
+        assert !subTasks.isEmpty() : "Daftar SubTask tidak boleh kosong saat sinkronasi";
         boolean allCompleted = true;
         for (SubTask st : subTasks) {
             if (!st.isDone()) {
@@ -213,7 +216,9 @@ public class Task {
                 completedCount++;
             }
         }
-        return (completedCount * 100.0) / subTasks.size();
+        double percentage = (completedCount * 100.0) / subTasks.size();
+        assert percentage >= 0.0 && percentage <= 100.00 : "Persentase penyelesaian diluar 0-100%";
+        return percentage;
     }
 
     public Status getStatus() {
