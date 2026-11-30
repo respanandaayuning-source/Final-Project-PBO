@@ -102,7 +102,7 @@ public class TaskDialog {
         nameField.getStyleClass().add("todo-field");
         nameField.setPromptText("Contoh: Menyelesaikan laporan praktikum");
 
-        // kategori + prioritas
+        // matakuliah + prioritas
         categoryBox.setEditable(true);
         categoryBox.getStyleClass().add("todo-combo");
         categoryBox.setMaxWidth(Double.MAX_VALUE);
@@ -150,7 +150,7 @@ public class TaskDialog {
             cc.setPercentWidth(50);
             grid.getColumnConstraints().add(cc);
         }
-        grid.add(fieldLabel("Kategori", null), 0, 0);
+        grid.add(fieldLabel("Mata Kuliah", null), 0, 0);
         grid.add(fieldLabel("Prioritas", null), 1, 0);
         grid.add(categoryBox, 0, 1);
         grid.add(priorityBox, 1, 1);

@@ -112,7 +112,7 @@
 }
 .icon-btn-danger { -fx-background-color: -todo-danger-bg; }
 
-/* ===== CHIP (prioritas, kategori, status) ===== */
+/* ===== CHIP (prioritas, matakuliah , status) ===== */
 .chip {
     -fx-background-radius: 999;
     -fx-padding: 4 12 4 12;

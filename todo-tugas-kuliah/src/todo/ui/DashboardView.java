@@ -42,7 +42,6 @@ public class DashboardView implements Refreshable {
     public static final String USER_NAME = "User";
 
     private enum Filter { SEMUA, AKTIF, SELESAI }
-
     private final AppContext ctx;
     private final GridPane root = new GridPane();
 
@@ -222,7 +221,7 @@ public class DashboardView implements Refreshable {
                 .collect(Collectors.toList());
         if (shown.isEmpty()) {
             Label empty = Ui.label(today.isEmpty() ? "Belum ada tugas untuk hari ini. Nikmati waktu luangmu."
-                    : "Tidak ada tugas di kategori ini.", "s13", "muted");
+                    : "Tidak ada tugas di mata kuliah ini.", "s13", "muted");
             empty.setPadding(new Insets(28, 0, 28, 0));
             list.getChildren().add(empty);
         }
@@ -281,7 +280,7 @@ public class DashboardView implements Refreshable {
         Label title = Ui.label(t.getTitle(), "s15", "dm-medium");
         title.setMaxWidth(Double.MAX_VALUE);
         if (t.isDone()) title.getStyleClass().add("task-done");
-        String course = t.getCourse().isEmpty() ? "Tanpa kategori" : t.getCourse();
+        String course = t.getCourse().isEmpty() ? "Tanpa mata kuliah" : t.getCourse();
         Label meta = Ui.label(course + "  · " + Ui.time(t.getDeadline()), "s11", "muted");
         VBox texts = new VBox(6, title, meta);
         texts.setOnMouseClicked(e -> ctx.openEdit(t));
