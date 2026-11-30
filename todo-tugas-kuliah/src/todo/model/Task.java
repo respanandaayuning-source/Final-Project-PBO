@@ -33,11 +33,32 @@ public class Task {
         this.done = false;
     }
 
-    /** Membuat Task dari data tersimpan (deadline boleh sudah lewat). Dipakai FileTaskStorage. */
-    public static Task restore(int id, String title, String course, LocalDateTime deadline,
-            Priority priority, String notes) {
-        if (deadline == null) {
-            throw new InvalidTaskException("Deadline tidak boleh kosong");
+    private Task() {
+    }
+
+    // Membuat kembali objek Task dari data penyimpanan
+    public static Task restore(
+            int id,
+            String title,
+            String course,
+            LocalDateTime deadline,
+            Priority priority,
+            boolean done,
+            String notes,
+            List<SubTask> subTasks) {
+
+        Task task = new Task();
+        task.id = id;
+        task.setTitle(title);
+        task.setCourse(course);
+        // Deadline lama tetap dapat dimuat meski sudah lewat
+        task.deadline = deadline;
+        task.setPriority(priority);
+        task.setNotes(notes);
+        task.done = done;
+
+        if (subTasks != null) {
+            task.subTasks.addAll(subTasks);
         }
         Task t = new Task(title, course, LocalDateTime.now().plusYears(1), priority, notes);
         t.id = id;
@@ -81,7 +102,8 @@ public class Task {
     }
 
     public void setDeadline(LocalDateTime deadline) {
-        // deadline yang tidak diubah (mis. tugas terlambat yang hanya diedit judulnya) tetap diterima
+        // deadline yang tidak diubah (mis. tugas terlambat yang hanya diedit judulnya)
+        // tetap diterima
         boolean unchanged = deadline != null && deadline.equals(this.deadline);
         if (deadline == null || (!unchanged && deadline.isBefore(LocalDateTime.now()))) {
             throw new InvalidTaskException("Deadline tidak boleh kosong atau sudah lewat");
@@ -144,6 +166,7 @@ public class Task {
         if (subTasks.isEmpty()) {
             return;
         }
+        assert !subTasks.isEmpty() : "Daftar SubTask tidak boleh kosong saat sinkronasi";
         boolean allCompleted = true;
         for (SubTask st : subTasks) {
             if (!st.isDone()) {
@@ -193,7 +216,9 @@ public class Task {
                 completedCount++;
             }
         }
-        return (completedCount * 100.0) / subTasks.size();
+        double percentage = (completedCount * 100.0) / subTasks.size();
+        assert percentage >= 0.0 && percentage <= 100.00 : "Persentase penyelesaian diluar 0-100%";
+        return percentage;
     }
 
     // status

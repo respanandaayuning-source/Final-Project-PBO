@@ -15,11 +15,6 @@ import todo.model.Task;
 import todo.model.SubTask;
 import todo.storage.TaskStorage;
 
-/**
- * Logika inti: tambah, ubah, hapus, cari, filter, sort. (Anggota 1)
- * Nama method adalah KONTRAK dengan GUI (Anggota 2) dan Main (Anggota 3).
- * Jangan ubah signature tanpa kabar-kabar.
- */
 public class TaskManager {
     private final List<Task> tasks;
     private final TaskStorage storage;
@@ -58,6 +53,7 @@ public class TaskManager {
             taskToAdd.setId(Task.generateId());
         }
         tasks.add(taskToAdd);
+        assert findById(taskToAdd.getId()) != null : "Tugas gagal ditemukan setelah penambahan";
         saveChanges();
         return taskToAdd;
     }
@@ -83,6 +79,7 @@ public class TaskManager {
             throw new InvalidTaskException("Tugas dengan ID " + id + " tidak ditemukan.");
         }
         tasks.remove(existing);
+        assert findById(id) == null : "Tugas masih ada setelah dihapus";
         saveChanges();
     }
 
@@ -138,7 +135,7 @@ public class TaskManager {
         saveChanges();
     }
 
-    // fitur search 
+    // fitur search
     private boolean matchesKeyword(Task task, String lowerKeyword) {
         if (task.getTitle().toLowerCase().contains(lowerKeyword)
                 || task.getCourse().toLowerCase().contains(lowerKeyword)
@@ -207,7 +204,7 @@ public class TaskManager {
         return result;
     }
 
-    // sorting 
+    // sorting
     public List<Task> sortByDeadline() {
         List<Task> sorted = new ArrayList<>(tasks);
         sorted.sort(Comparator.comparing(Task::getDeadline));
