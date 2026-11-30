@@ -1,5 +1,5 @@
 id,title,course,deadline,priority,done,notes,subtasks
-1001001,laporan praktikum,PBO,2026-11-30 23:59,HIGH,false,Selesaikan laporan dan cek format sebelum dikumpulkan,0|Menulis bagian pendahuluan;0|Membuat diagram UML;0|Merapikan laporan
+1001001,laporan praktikum,PBO,2026-11-30 23:59,HIGH,false,Selesaikan laporan dan cek format sebelum dikumpulkan,1|Menulis bagian pendahuluan;0|Membuat diagram UML;0|Merapikan laporan
 1001002,Mengerjakan latihan SQL,Basis Data,2026-12-04 20:00,MEDIUM,false,"Kerjakan query JOIN, GROUP BY, dan subquery",1|Membaca materi JOIN;0|Mengerjakan 10 soal latihan
 1001003,Belajar materi integral,Kalkulus,2026-11-30 19:00,LOW,false,Pelajari integral substitusi dan parsial,0|Membaca catatan kuliah;0|Mengerjakan latihan soal
 1001004,Menyelesaikan project kelompok,RPL,2026-12-08 23:59,HIGH,false,Finalisasi fitur dan siapkan presentasi,1|Membagi tugas anggota;0|Menguji aplikasi;0|Membuat slide presentasi
