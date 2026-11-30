@@ -370,3 +370,7 @@
 .sub-check .box { -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 2;
                   -fx-min-width: 18; -fx-pref-width: 18; -fx-max-width: 18;
                   -fx-min-height: 18; -fx-pref-height: 18; -fx-max-height: 18; }
+
+/* ubah nama pengguna di banner */
+.name-field { -fx-background-color: rgba(255,255,249,0.95); -fx-background-radius: 12; -fx-text-fill: -todo-ink;
+              -fx-font-family: "Fraunces 72pt"; -fx-font-size: 28px; -fx-padding: 2 12 2 12; }

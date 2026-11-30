@@ -30,6 +30,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 
 import todo.model.SubTask;
 import todo.model.Task;
@@ -37,13 +39,14 @@ import todo.model.Task;
 // Halaman depan : banner, timer fokus, tugas hari ini, kalender bulanan + agenda, statistik. 
 public class DashboardView implements Refreshable {
     // Nama yang tampil di sapaan. 
-    public static final String USER_NAME = "Alya";
+    public static final String USER_NAME = "User";
 
     private enum Filter { SEMUA, AKTIF, SELESAI }
 
     private final AppContext ctx;
     private final GridPane root = new GridPane();
 
+    private final HBox greetingRow = new HBox(10);   
     private final Label dateLabel = Ui.label("", "s11", "dm-medium", "on-image");
     private final VBox tasksCard = new VBox();
     private final VBox calendarCard = new VBox();
@@ -122,10 +125,10 @@ public class DashboardView implements Refreshable {
         Region shade = new Region();
         shade.getStyleClass().add("banner-shade");
 
-        Label greeting = Ui.serif( "Welcome back, " + USER_NAME , "greeting");
-        greeting.getStyleClass().add("on-image");
+        greetingRow.setAlignment(Pos.CENTER_LEFT);
+        showGreeting();
         Label sub = Ui.label("Let's make today a little more productive.", "s14", "on-image");
-        VBox text = new VBox(4, dateLabel, greeting, sub);
+        VBox text = new VBox(4, dateLabel, greetingRow, sub);
         text.setAlignment(Pos.CENTER_LEFT);
         text.setPadding(new Insets(0, 28, 0, 14));
         StackPane.setAlignment(text, Pos.CENTER_LEFT);
@@ -135,6 +138,44 @@ public class DashboardView implements Refreshable {
         return banner;
     }
 
+    /** Sapaan biasa: "Halo, <nama>. ..." + ikon pensil untuk mengganti nama. */
+    private void showGreeting() {
+    Label greeting = Ui.serif("Welcome back, " + UserSettings.getName(), "greeting");
+    greeting.getStyleClass().add("on-image");
+    Button edit = Ui.iconButton(Icons.of("edit", 16, "#FFFFFF"), "icon-btn-ghost");
+    edit.setOnAction(e -> showNameEditor());
+    greetingRow.getChildren().setAll(greeting, edit);
+    }
+
+    /** Mode ubah nama: kolom teks di tempat sapaan. Enter = simpan, Esc = batal. */
+    private void showNameEditor() {
+    Label hello = Ui.serif("Welcome back,", "greeting");
+    hello.getStyleClass().add("on-image");
+    TextField field = new TextField(UserSettings.getName());
+    field.getStyleClass().add("name-field");
+    field.setPrefColumnCount(10);
+    Label hint = Ui.label("Enter untuk simpan \u00B7 Esc batal", "s12", "on-image");
+
+    Runnable save = () -> {
+        UserSettings.setName(field.getText());
+        showGreeting();
+    };
+    field.setOnAction(e -> save.run());
+    field.setOnKeyPressed(e -> {
+        if (e.getCode() == KeyCode.ESCAPE) {
+            showGreeting();
+            e.consume();
+        }
+    });
+    field.focusedProperty().addListener((o, was, now) -> {
+        if (!now && greetingRow.getChildren().contains(field)) save.run();
+    });
+    greetingRow.getChildren().setAll(hello, field, hint);
+    javafx.application.Platform.runLater(() -> {
+        field.requestFocus();
+        field.selectAll();
+    });
+    }
     // ---------------------------------------------------------------- tugas hari ini
     private List<Task> todayTasks() {
         LocalDate today = LocalDate.now();
