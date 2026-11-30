@@ -43,7 +43,11 @@ public class Task {
         t.deadline = deadline;
         return t;
     }
-    
+
+    public static int generateId() {
+        return UUID.randomUUID().hashCode() & 0x0FFFFFFF;
+    }
+
     public int getId() {
         return id;
     }
@@ -127,9 +131,10 @@ public class Task {
     }
 
     public boolean isInProgress() {
-        if(!done){
+        if (!done) {
             for (SubTask st : subTasks) {
-                if (st.isDone()) return true;
+                if (st.isDone())
+                    return true;
             }
         }
         return false;
@@ -169,7 +174,7 @@ public class Task {
         }
         subTasks.remove(index);
         syncStatusFromSubTasks();
-    }   
+    }
 
     public void toggleSubTaskDone(int index) {
         if (index < 0 || index >= subTasks.size()) {
@@ -222,6 +227,7 @@ public class Task {
 
     @Override
     public String toString() {
-        return String.format("[%07d] %s (%s) - %s | %s", id, title, course, getFormattedDeadline(), getStatus().getLabel());
+        return String.format("[%07d] %s (%s) - %s | %s", id, title, course, getFormattedDeadline(),
+                getStatus().getLabel());
     }
 }
