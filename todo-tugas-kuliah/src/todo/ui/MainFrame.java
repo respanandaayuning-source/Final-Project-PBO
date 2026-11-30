@@ -248,7 +248,7 @@ public class MainFrame implements AppContext {
                 closeOverlay();
                 toast("Tugas dihapus.");
                 changed();
-            } catch (RuntimeException ex) {
+            } catch (InvalidTaskException ex) {
                 closeOverlay();
                 toast(ex.getMessage());
             }

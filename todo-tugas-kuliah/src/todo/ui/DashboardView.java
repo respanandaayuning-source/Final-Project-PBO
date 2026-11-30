@@ -1,4 +1,5 @@
 package todo.ui;
+import todo.exception.InvalidTaskException;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -333,7 +334,7 @@ public class DashboardView implements Refreshable {
                     try {
                         ctx.manager().toggleSubTaskDone(t.getId(), index);
                         ctx.changed();
-                    } catch (RuntimeException ex) {
+                    } catch (InvalidTaskException ex) {
                         ctx.toast(ex.getMessage());
                     }
                 });

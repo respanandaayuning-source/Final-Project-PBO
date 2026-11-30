@@ -311,9 +311,7 @@ public class TaskDialog {
             ctx.changed();
         } catch (InvalidTaskException ex) {
             showError(ex.getMessage());
-        } catch (RuntimeException ex) {
-            showError("Gagal menyimpan: " + ex.getMessage());
-        }
+        } 
     }
 
     /** Mencocokkan daftar subtugas di form dengan subtugas milik Task, lewat method TaskManager. */
