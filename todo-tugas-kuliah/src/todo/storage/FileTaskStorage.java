@@ -17,13 +17,8 @@ import todo.model.Task;
 
 public class FileTaskStorage implements TaskStorage {
     private static final String HEADER = "id,title,course,deadline,priority,done,notes,subtasks";
-<<<<<<< HEAD
     private static final int COLUMN_COUNT = 8;       // kolom ke-8 (subtasks) opsional saat membaca file lama
     private static final int MIN_COLUMN_COUNT = 7;
-=======
-    private static final int COLUMN_COUNT = 8;
-    private static final int LEGACY_COLUMN_COUNT = 7; // versi lama tanpa kolom subtasks
->>>>>>> ad566ff (method restore)
 
     private final Path path;
     private int lastSkippedCount = 0;
@@ -62,11 +57,8 @@ public class FileTaskStorage implements TaskStorage {
             t.getPriority() == null ? "" : t.getPriority().name(),
             String.valueOf(t.isDone()),
             t.getNotes(),
-<<<<<<< HEAD
+
             encodeSubTasks(t)
-=======
-            encodeSubTasks(t.getSubTasks())
->>>>>>> ad566ff (method restore)
         };
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < cols.length; i++) {
@@ -108,9 +100,6 @@ public class FileTaskStorage implements TaskStorage {
         return "\"" + value.replace("\"", "\"\"") + "\"";
     }
 
-<<<<<<< HEAD
-    
-=======
     private String encodeSubTasks(List<SubTask> subs) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < subs.size(); i++) {
@@ -124,7 +113,6 @@ public class FileTaskStorage implements TaskStorage {
         }
         return sb.toString();
     }
->>>>>>> ad566ff (method restore)
 
     @Override
     public List<Task> load() throws IOException {
@@ -163,13 +151,8 @@ public class FileTaskStorage implements TaskStorage {
     }
 
     private Task toTask(List<String> row) {
-<<<<<<< HEAD
         if (row.size() != COLUMN_COUNT && row.size() != MIN_COLUMN_COUNT) {
             throw new IllegalArgumentException("jumlah kolom " + row.size() + ", seharusnya " + COLUMN_COUNT);
-=======
-        if (row.size() != COLUMN_COUNT && row.size() != LEGACY_COLUMN_COUNT) {
-            throw new IllegalArgumentException("jumlah kolom " + row.size() + ", seharusnya " + COLUMN_COUNT + " (atau " + LEGACY_COLUMN_COUNT + " untuk versi lama)");
->>>>>>> ad566ff (method restore)
         }
         int id = Integer.parseInt(row.get(0).trim());
         String title = row.get(1);
@@ -180,16 +163,13 @@ public class FileTaskStorage implements TaskStorage {
         String notes = row.get(6);
         List<SubTask> subs = (row.size() == COLUMN_COUNT) ? decodeSubTasks (row.get(7)) : new ArrayList<>();
 
-<<<<<<< HEAD
-        // restore(): id asli dipertahankan & deadline yang sudah lewat tetap bisa dimuat
+        
         Task task = Task.restore(id, title, course, deadline, priority, notes);
         if (row.size() == COLUMN_COUNT) {
             decodeSubTasks(task, row.get(7));
         }
         task.setDone(done);
         return task;
-=======
-        return Task.restore(id, title, course, deadline, priority, done, notes, subs);
     }
 
     private List<SubTask> decodeSubTasks(String text) {
@@ -224,7 +204,6 @@ public class FileTaskStorage implements TaskStorage {
         SubTask s = new SubTask(entry.substring(1)); // judul kosong -> InvalidTaskException
         s.setDone(flag == '1');
         target.add(s);
->>>>>>> ad566ff (method restore)
     }
 
     private List<List<String>> parseCsv(String text) {
