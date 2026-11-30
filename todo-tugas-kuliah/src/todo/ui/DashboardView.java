@@ -34,9 +34,9 @@ import javafx.scene.layout.VBox;
 import todo.model.SubTask;
 import todo.model.Task;
 
-/** Halaman "Ringkasan": banner, timer fokus, tugas hari ini, kalender bulanan + agenda, statistik. */
+// Halaman depan : banner, timer fokus, tugas hari ini, kalender bulanan + agenda, statistik. 
 public class DashboardView implements Refreshable {
-    /** Nama yang tampil di sapaan. Ganti sesuai pengguna. */
+    // Nama yang tampil di sapaan. 
     public static final String USER_NAME = "Alya";
 
     private enum Filter { SEMUA, AKTIF, SELESAI }
@@ -49,9 +49,10 @@ public class DashboardView implements Refreshable {
     private final VBox calendarCard = new VBox();
     private final VBox statsPanel = new VBox();
 
-    /** Satu ScrollPane untuk daftar tugas hari ini; dibuat sekali supaya posisi scroll tidak melompat saat data berubah. */
+    // Satu ScrollPane untuk daftar tugas hari ini. 
     private final ScrollPane todayScroll = new ScrollPane();
-    /** Tugas (id) yang daftar subtugasnya dibuka/ditutup pengguna. Belum ada di sini = ikut aturan bawaan. */
+
+    // Tugas (id) yang daftar subtugasnya dibuka/ditutup pengguna.. 
     private final Map<Integer, Boolean> expanded = new HashMap<>();
 
     private Filter filter = Filter.SEMUA;
@@ -145,7 +146,7 @@ public class DashboardView implements Refreshable {
         buildTasksCard(true);
     }
 
-    /** keepScroll = true: posisi scroll dipertahankan (mis. setelah mencentang subtugas); false: kembali ke atas. */
+    // keepScroll = true: posisi scroll dipertahankan (mis. setelah mencentang subtugas); false: kembali ke atas.
     private void buildTasksCard(boolean keepScroll) {
         double offset = scrollOffset();
         List<Task> today = todayTasks();
