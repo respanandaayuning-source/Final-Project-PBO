@@ -11,7 +11,9 @@ Final Project Java (GUI JavaFX) - Kelompok 6
 
 ## Struktur
 ```
-src/todo/
+TodoApp/       aplikasi
+docs/          makalah dan ppt
+todo-tugas-kuliah/src/todo/
   model/       Task, Priority
   exception/   InvalidTaskException
   service/     TaskManager, ReminderService, TaskStatistics
@@ -19,7 +21,6 @@ src/todo/
   ui/          MainFrame, TaskDialog, TaskTableModel, TaskRowRenderer
   Main.java
 data/          file penyimpanan (tasks.csv dibuat otomatis)
-docs/          makalah, ppt, screenshots
 ```
 
 ## Cara menjalankan
